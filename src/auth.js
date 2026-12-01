@@ -46,10 +46,15 @@ export function clearTokens() {
   KEYS.forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k) })
 }
 
-// Accepts the sign-in / refresh payload in either casing the backend uses.
+// Accepts the sign-in / 2FA-verify / refresh payload in whichever naming the
+// backend uses: sign-in says idToken, 2FA verify says access_token.
 // `remember` is only passed at sign-in; a refresh keeps whichever store is live.
+export function tokenFrom(data) {
+  return data?.idToken || data?.id_token || data?.access_token || data?.accessToken || ''
+}
+
 export function saveTokenData(data, { remember } = {}) {
-  const idToken = data?.idToken || data?.id_token || ''
+  const idToken = tokenFrom(data)
   if (!idToken) return ''
 
   const target = remember === undefined ? activeStore() : (remember ? localStorage : sessionStorage)

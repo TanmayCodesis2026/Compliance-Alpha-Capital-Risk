@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tokenFrom } from "../auth.js";
 const baseURL = import.meta.env.VITE_BASE_URL;
 
 const CODE_LENGTH = 6;
@@ -46,7 +47,9 @@ export default function TwoFactor({ tmpToken, email, onVerified, onBack }) {
       });
       const data = await res.json().catch(() => ({}));
 
-      if (res.ok && (data.idToken || data.id_token)) {
+      // Verify answers {success, access_token, refresh_token, user, message};
+      // saveTokenData (via onVerified -> signIn) stores access_token as the session token.
+      if (res.ok && tokenFrom(data)) {
         onVerified?.(data);
         return;
       }
